@@ -1,11 +1,5 @@
-import React from "react"
-import Layout from "./components/Layout/Layout"
+import Layout from './components/Layout/Layout';
 
-function App() {
-  return (
-    <Layout>
-    </Layout>
-  )
+export default function App() {
+  return <Layout />;
 }
-
-export default App
