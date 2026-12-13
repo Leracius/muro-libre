@@ -14,8 +14,9 @@ function readLikes() {
 }
 
 export default function Card({ comment, onReaction }) {
-  const { _id, nombre, msg, createdAt, mg = 0 } = comment;
-  const date = createdAt ? new Date(createdAt) : null;
+  const { _id, nombre, msg, createdAt } = comment;
+  const mg = Number.isSafeInteger(comment.mg) && comment.mg >= 0 ? comment.mg : 0;
+  const date = typeof createdAt === 'string' ? new Date(createdAt) : null;
   const reactionCount = mg === 1 ? "1 reacción" : `${mg} reacciones`;
   const [liked, setLiked] = useState(() => readLikes().includes(_id));
   const [sending, setSending] = useState(false);

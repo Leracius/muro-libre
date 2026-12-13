@@ -12,24 +12,29 @@ export default function Layout() {
   const [error, setError] = useState('');
   const [announcement, setAnnouncement] = useState('');
 
-  const load = useCallback(async before => {
+  const load = useCallback(async (before, signal) => {
     setLoading(true);
     setError('');
     try {
-      const page = await listComments(before);
+      const page = await listComments(before, signal);
+      if (signal?.aborted) return;
       setComments(current => {
         const existing = new Set(current.map(comment => comment._id));
         return [...current, ...page.comments.filter(comment => !existing.has(comment._id))];
       });
       setCursor(page.nextCursor);
     } catch (error) {
-      setError(error.message);
+      if (!signal?.aborted) setError(error.message);
     } finally {
-      setLoading(false);
+      if (!signal?.aborted) setLoading(false);
     }
   }, []);
 
-  useEffect(() => { void load(); }, [load]);
+  useEffect(() => {
+    const controller = new AbortController();
+    void load(undefined, controller.signal);
+    return () => controller.abort();
+  }, [load]);
 
   function addComment(comment) {
     setComments(current => [comment, ...current.filter(item => item._id !== comment._id)]);
